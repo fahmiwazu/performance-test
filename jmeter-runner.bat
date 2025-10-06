@@ -4,7 +4,7 @@ setlocal
 REM === CONFIGURATION ===
 set BASE_DIR=C:\Fahmi\Repository\Sandbox\JMeter
 REM set JMETER_PATH=C:\apache-jmeter-5.6.3\bin\jmeter.bat
-set TEST_PLAN=%BASE_DIR%\simple-crud.jmx
+set TEST_PLAN=%BASE_DIR%\jmeter-test-plan\simple-crud.jmx
 set REPORT_DIR=%BASE_DIR%\reports
 set JTL_FILE=%REPORT_DIR%\report.jtl
 set HTML_REPORT=%REPORT_DIR%\HTML
