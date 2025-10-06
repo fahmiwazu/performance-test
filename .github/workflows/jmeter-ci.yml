@@ -1,0 +1,52 @@
+name: JMeter CI
+
+on:
+  push:
+    branches: [ master ]
+  schedule:
+    # Daily at 02:00:00 AM UTC+7 == 19:00 UTC daily
+    - cron: '0 19 * * *'
+
+jobs:
+  run-jmeter:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install Apache JMeter (CLI)
+        run: |
+          JMETER_VERSION=5.5
+          curl -L "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" -o jmeter.tgz
+          tar -xzf jmeter.tgz
+          rm jmeter.tgz
+          echo "JMETER_HOME=${{ github.workspace }}/apache-jmeter-${JMETER_VERSION}" >> $GITHUB_ENV
+          echo "${{ github.workspace }}/apache-jmeter-${JMETER_VERSION}/bin" >> $GITHUB_PATH
+
+      - name: Prepare reports directory
+        run: mkdir -p reports
+
+      - name: Run JMeter test plan (5 users, 5 iterations, 10s ramp-up)
+        run: |
+          jmeter -n \
+            -t jmeter-test-plan/simple-crud.jmx \
+            -l reports/report.jtl \
+            -j reports/jmeter.log \
+            -Jusers=5 -Jiterations=5 -Jrampup=10
+
+      - name: Upload JMeter artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: jmeter-results
+          path: |
+            reports/report.jtl
+            reports/jmeter.log
+          retention-days: 3
+
+
